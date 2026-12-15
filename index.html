@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<title>Calculadora Retrô</title>
+<meta name="description" content="Calculadora estilo retrô com display grande: soma, subtração, multiplicação, divisão e porcentagem.">
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calculadora Retrô">
+<meta property="og:description" content="Calculadora estilo retrô com display grande.">
+<meta property="og:image" content="./icon-512.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="./icon-512.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#3b2a1e">
+<meta name="apple-mobile-web-app-title" content="Calculadora">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:#3b2a1e;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 6px);padding:16px 12px 90px;font-family:"Courier New",monospace}
+.retro-stage{min-height:650px;display:flex;justify-content:center;align-items:flex-start}
+.calc{width:100%;max-width:min(420px,100%);background:#d9cfb4;border-radius:22px;padding:18px;border:4px solid #b8ac8c;box-shadow:0 10px 0 #8a7e60,0 18px 30px rgba(0,0,0,.5)}
+.brand{display:flex;justify-content:space-between;align-items:center;color:#5a4a33;font-weight:bold;letter-spacing:3px;font-size:14px;margin-bottom:10px}
+.owner{flex:1;text-align:center;font-size:15px;letter-spacing:1px;color:#8a3b1e}
+.solar{width:70px;height:20px;background:repeating-linear-gradient(90deg,#3a2f2a 0 10px,#241c18 10px 12px);border-radius:3px;border:2px solid #8a7e60}
+.screen{background:#9fb48a;border-radius:10px;border:4px inset #7d8f6c;padding:8px 12px;text-align:right;box-shadow:inset 0 4px 10px rgba(0,0,0,.35);min-height:112px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.hist{font-size:16px;color:#3d4a30;min-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.disp{font-size:56px;font-weight:bold;color:#1c2614;text-shadow:2px 2px 0 rgba(255,255,255,.18);line-height:1.1;white-space:nowrap;overflow:hidden;letter-spacing:2px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+button{font-family:inherit;font-size:24px;font-weight:bold;min-height:60px;border:0;border-radius:12px;color:#fff;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;box-shadow:0 5px 0 rgba(0,0,0,.35);transition:transform .05s,box-shadow .05s}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+.n{background:#4a4038}
+.o{background:#d97a1e}
+.c{background:#b8352b}
+.f{background:#7a6a55}
+.eq{background:#2f7d4f}
+.wide{grid-column:span 2}
+.workbench{width:min(100%,540px);margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:0}
+.topbar{width:100%;padding:14px 16px;background:linear-gradient(135deg,#17513d,#0d382b);border:1px solid #34715a;border-radius:18px 18px 4px 4px;box-shadow:0 5px 0 #092a20,0 12px 24px #100b0880;display:flex;flex-direction:column;gap:13px}
+.topbar-brand{display:flex;align-items:center;gap:11px;color:#f3ead5;font:bold 15px Arial,sans-serif;letter-spacing:2px}
+.topbar-brand small{display:block;margin-top:3px;font:10px Arial,sans-serif;letter-spacing:1.6px;color:#a9c8b1}
+.brand-mark{width:32px;height:32px;display:grid;place-items:center;background:#e9a13f;color:#38271a;border-radius:9px;font:bold 20px Georgia;box-shadow:0 3px 0 #9c5d24}
+.topbar .tool-nav{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.topbar .tool-nav button{padding:0 7px;min-height:48px;font-size:clamp(12px,3vw,15px);white-space:normal;line-height:1.15;border:1px solid #ffc775}
+.topbar .tool-nav button span{display:none}
+.workbench .calc{width:100%;max-width:100%;margin-top:0;position:relative;z-index:2;border-radius:5px 5px 26px 26px;border-top:5px solid #d79a3c;background:linear-gradient(145deg,#eee5d0,#c8b999)}
+.tools{width:min(100%,980px);margin:0 auto;color:#f2e7cf;font-family:Arial,sans-serif}
+.tools h1{font-family:"Courier New",monospace;text-align:center;font-size:clamp(25px,6vw,38px);margin:8px 0 8px;color:#f4c46d}
+.intro{text-align:center;line-height:1.55;margin:0 auto 22px;max-width:700px;color:#eee2cf}
+.tool-nav{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 0 24px}
+.tool-nav button{font-family:Arial,sans-serif;font-size:16px;min-height:50px;padding:0 20px;background:linear-gradient(180deg,#e19a3b,#b85d22);box-shadow:0 4px 0 #70401f;border-radius:13px}
+.tool-nav button span{padding-left:10px;font-size:18px}
+.tool-nav button:focus-visible,.tool-card button:focus-visible,.keys button:focus-visible{outline:3px solid #f4c46d;outline-offset:3px}
+.tool-modal[hidden]{display:none}
+.tool-modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;font-family:Arial,sans-serif}
+.tool-modal-backdrop{position:fixed;inset:0;background:rgba(12,9,6,.78);backdrop-filter:blur(5px)}
+.tool-modal-panel{position:relative;z-index:1;width:min(100%,520px);max-height:min(90vh,780px);overflow:auto;background:linear-gradient(145deg,#f4eddd,#ddd0b4);border:1px solid #fff5df;border-radius:22px;padding:20px;box-shadow:0 24px 80px #0009;animation:modal-in .18s ease-out}
+@keyframes modal-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;color:#38291b}
+.modal-head p{margin:0 0 5px;font:700 11px Arial,sans-serif;letter-spacing:2px;color:#987342}
+.modal-head h2{font:700 22px "Courier New",monospace;margin:0}
+button.modal-close{width:44px;min-height:44px;border-radius:50%;background:#392b20;box-shadow:0 3px 0 #20170f;font:30px Arial,sans-serif}
+.tool-card{display:none;background:#eee6d3;color:#33291f;border:2px solid #c8b894;border-radius:16px;padding:18px;box-shadow:0 7px 0 #a3906c}
+.tool-card.active{display:block}
+body.modal-open{overflow:hidden}
+.tool-card{background:#eee6d3;color:#33291f;border:3px solid #b8ac8c;border-radius:16px;padding:18px;box-shadow:0 7px 0 #21170f}
+.tool-card h2{font-family:"Courier New",monospace;color:#5b3d24;font-size:21px;margin:0 0 8px}
+.tool-card p{font-size:16px;line-height:1.45;margin:0 0 14px;min-height:68px}
+.tool-card label{display:block;font-size:15px;font-weight:bold;margin:10px 0 5px}
+.tool-card input{width:100%;min-height:46px;border:2px solid #9b8d71;border-radius:8px;padding:8px 10px;font-size:18px;font-family:Arial,sans-serif;background:#fffdf7;color:#21170f}
+.tool-card button{width:100%;min-height:48px;font-size:17px;margin-top:14px;border-radius:9px;background:#b85d22;box-shadow:0 4px 0 #70401f;font-family:Arial,sans-serif}
+.tool-card .result{min-height:50px;margin-top:14px;padding:10px;border-radius:8px;background:#d5e0c1;color:#20311c;font-weight:bold;line-height:1.45}
+.note{font-size:14px!important;color:#594d3d;margin:9px 0 0!important;min-height:0!important}
+@media (min-width:760px){.retro-stage{min-height:0;padding-top:18px;padding-bottom:56px}.workbench{width:min(100%,560px)}}
+@media (max-width:759px){.retro-stage{min-height:0;padding-bottom:34px}.workbench{width:100%}}
+@media (max-width:420px){.tool-nav{gap:9px}.tool-nav button{font-size:14px;padding:0 12px;min-height:48px}}
+.tall{grid-row:span 2}
+@media (max-width:360px){.calc{padding:12px}.keys{gap:7px}button{font-size:20px;min-height:52px}.brand{font-size:12px}.solar{width:44px}}
+@media (min-width:600px){.calc{max-width:440px}.disp{font-size:64px}button{min-height:68px}}
+@media (max-height:620px){button{min-height:46px}.screen{min-height:90px}}
+noscript{display:block;color:#5a4a33;text-align:center;margin-top:10px}
+
+/* Visual inspirado em calculadoras físicas: caixa escura, LCD e teclas táteis. */
+:root{color-scheme:dark}
+body{background:#101719;background-image:radial-gradient(ellipse at top,#293b3b 0,#131c1d 54%,#0d1415 100%);font-family:Arial,sans-serif;padding:12px 10px 90px}
+.retro-stage{padding:0 0 32px;min-height:0}
+.workbench{width:min(100%,440px);padding:12px;background:linear-gradient(145deg,#343a3c,#1d2224 50%,#111719);border:1px solid #5a6664;border-radius:26px;box-shadow:inset 0 1px 0 #85908c88,0 22px 42px #0009;gap:0}
+.topbar{padding:3px 4px 12px;background:none;border:0;border-radius:0;box-shadow:none;gap:10px}
+.topbar-brand{font:700 13px Arial,sans-serif;letter-spacing:2px;color:#dce5d8}.topbar-brand small{font-size:9px;color:#98aba2;letter-spacing:1.2px}
+.brand-mark{width:31px;height:31px;background:#c29147;color:#192321;border-radius:8px;box-shadow:inset 0 1px #ffdc94,0 3px 0 #71542b}
+.topbar .tool-nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.topbar .tool-nav button{background:linear-gradient(#47666a,#304d50);border:1px solid #718b89;border-radius:9px;min-height:44px;padding:4px;font:700 12px/1.1 Arial,sans-serif;color:#eef6ed;box-shadow:inset 0 1px #ffffff2b,0 3px 0 #142d30}
+.workbench .calc{width:100%;max-width:100%;background:linear-gradient(145deg,#303638,#1b2022);border:1px solid #667171;border-radius:16px;padding:13px;box-shadow:inset 0 1px #76817c77,0 5px 0 #0b1112}
+.brand{color:#acb9b0;font-size:11px;letter-spacing:1.8px;margin:0 2px 9px}.owner{color:#c9d7cb;font-size:12px}.solar{width:54px;height:15px;background:repeating-linear-gradient(90deg,#272e2c 0 9px,#121817 9px 11px);border:1px solid #78837b}
+.screen{min-height:116px;border:5px solid #707b6c;border-radius:14px;background:linear-gradient(130deg,#c5d4b9,#a7b99c);box-shadow:inset 0 4px 12px #374c3977,0 1px #d1d8c733;padding:12px}
+.hist{min-height:22px;color:#607360;font-size:14px}.disp{font-size:56px;color:#24352c;text-shadow:1px 2px #e3edd555;letter-spacing:1px}
+.keys{gap:8px;margin-top:12px}
+.keys button{min-height:58px;border:1px solid #717977;border-radius:10px;font:700 23px Arial,sans-serif;box-shadow:inset 0 1px #ffffff2a,0 4px 0 #0c1111;color:#edf3ec}
+.keys .n{background:linear-gradient(#535c5b,#343d3d)}.keys .f{background:linear-gradient(#65706e,#4b5554)}.keys .c{background:linear-gradient(#b8665b,#833d38)}.keys .o{background:linear-gradient(#d9a652,#aa792e);color:#202823}.keys .eq{background:linear-gradient(#4b8a7a,#286354)}
+.keys button:active{transform:translateY(3px);box-shadow:inset 0 1px #ffffff1a,0 1px 0 #0c1111}
+.tool-modal-panel{color-scheme:light}.tool-card input{color-scheme:light}
+@media(max-width:360px){.workbench{padding:9px}.topbar{padding-bottom:10px}.topbar .tool-nav button{font-size:11px}.keys{gap:6px}.keys button{min-height:51px;font-size:20px}.screen{min-height:99px}}
+@media(min-width:760px){.workbench{width:min(100%,440px)}.retro-stage{padding-top:8px}}
+@media(max-height:700px){.keys button{min-height:48px}.screen{min-height:92px}}
+
+
+.affiliate-band{width:min(100%,680px);margin:0 auto 36px;padding:20px;display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:14px;background:linear-gradient(135deg,#fffdf5,#f4ead2);border:1px solid #e8d8b5;border-radius:18px;box-shadow:0 12px 28px #0005;color:#25302c;font-family:Arial,sans-serif}
+.affiliate-emblem{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#ffe600;color:#263238;font:bold 28px Arial,sans-serif;box-shadow:inset 0 -4px #efb900}
+.affiliate-kicker{font-size:10px;letter-spacing:1.4px;font-weight:700;color:#617169}
+.affiliate-copy h2{font-size:19px;line-height:1.2;margin:5px 0;color:#202b28}
+.affiliate-copy p{font-size:14px;line-height:1.4;margin:0;color:#5e6962}
+.affiliate-cta{min-height:48px;padding:0 16px;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:9px;background:#ffe600;color:#263238;text-decoration:none;font-size:14px;font-weight:700;box-shadow:0 3px 0 #d5b900;white-space:nowrap}
+.affiliate-cta:focus-visible{outline:3px solid #385d53;outline-offset:3px}
+.affiliate-disclosure{grid-column:2/4;font-size:11px;line-height:1.4;color:#768078}
+@media(max-width:540px){.affiliate-band{grid-template-columns:42px 1fr;gap:10px;padding:15px}.affiliate-emblem{width:40px;height:40px;font-size:23px}.affiliate-copy h2{font-size:16px}.affiliate-copy p{font-size:13px}.affiliate-cta{grid-column:1/3;width:100%}.affiliate-disclosure{grid-column:1/3}}
+
+</style>
+</head>
+<body>
+<main>
+<section class="retro-stage" aria-label="Calculadora retrô">
+<div class="workbench">
+<div class="topbar"><div class="topbar-brand"><span class="brand-mark">$</span><span>JM LEITE <small>CALCULADORA COMERCIAL</small></span></div><nav class="tool-nav" aria-label="Escolha uma calculadora">
+<button type="button" data-go="profit-card">Lucro <span>↗</span></button>
+<button type="button" data-go="price-card">Preço de venda <span>↗</span></button>
+<button type="button" data-go="discount-card">Desconto <span>↗</span></button>
+</nav></div>
+
+<div class="calc">
+  <div class="brand"><span>RETRÔ-8</span><span class="owner">jmleite</span><span class="solar"></span></div>
+  <div class="screen">
+    <div class="hist" id="hist"></div>
+    <div class="disp" id="disp">0</div>
+  </div>
+  <noscript>Abra esta página em um navegador com JavaScript para usar a calculadora.</noscript>
+  <div class="keys">
+    <button class="c" data-k="C">C</button>
+    <button class="f" data-k="±">±</button>
+    <button class="f" data-k="%">%</button>
+    <button class="o" data-k="/">÷</button>
+    <button class="n" data-k="7">7</button>
+    <button class="n" data-k="8">8</button>
+    <button class="n" data-k="9">9</button>
+    <button class="o" data-k="*">×</button>
+    <button class="n" data-k="4">4</button>
+    <button class="n" data-k="5">5</button>
+    <button class="n" data-k="6">6</button>
+    <button class="o" data-k="-">−</button>
+    <button class="n" data-k="1">1</button>
+    <button class="n" data-k="2">2</button>
+    <button class="n" data-k="3">3</button>
+    <button class="o" data-k="+">+</button>
+    <button class="n" data-k="0">0</button>
+    <button class="n" data-k=".">,</button>
+    <button class="f" data-k="B">⌫</button>
+    <button class="eq" data-k="=">=</button>
+  </div>
+</div>
+</div>
+</section>
+<section class="tools" aria-label="Janelas das calculadoras comerciais">
+<div class="tool-modal" id="tool-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="tool-modal-backdrop" data-close-modal></div>
+  <div class="tool-modal-panel">
+    <div class="modal-head"><div><p>JM LEITE · FERRAMENTAS</p><h2 id="modal-title">Calculadora</h2></div><button type="button" class="modal-close" aria-label="Fechar janela" data-close-modal>×</button></div>
+    <article class="tool-card" id="profit-card">
+<h2>Calculadora de Lucro</h2>
+<p>Descubra seu lucro e sua margem com base no custo e no preço de venda. A margem ideal depende das despesas e do tipo de negócio.</p>
+<label for="profit-cost">Custo do produto (R$)</label><input id="profit-cost" type="number" min="0" step="0.01" placeholder="Ex.: 40,00">
+<label for="profit-sale">Preço de venda (R$)</label><input id="profit-sale" type="number" min="0" step="0.01" placeholder="Ex.: 100,00">
+<button type="button" data-calc="profit">Calcular lucro e margem</button>
+<div class="result" id="profit-result" aria-live="polite">Informe os valores para ver o resultado.</div>
+</article>
+    <article class="tool-card" id="price-card">
+<h2>Calculadora de Preço de Venda</h2>
+<p>Calcule um preço de venda a partir do custo e da margem desejada. A margem é calculada sobre o preço final, não como acréscimo ao custo.</p>
+<label for="price-cost">Custo total (R$)</label><input id="price-cost" type="number" min="0" step="0.01" placeholder="Ex.: 40,00">
+<label for="price-margin">Margem desejada (%)</label><input id="price-margin" type="number" min="0" max="99.99" step="0.01" placeholder="Ex.: 35">
+<button type="button" data-calc="price">Calcular preço</button>
+<div class="result" id="price-result" aria-live="polite">Informe o custo e a margem desejada.</div>
+</article>
+    <article class="tool-card" id="discount-card">
+<h2>Calculadora de Desconto</h2>
+<p>Calcule rapidamente o valor do desconto e o preço promocional para planejar suas ofertas.</p>
+<label for="discount-price">Preço original (R$)</label><input id="discount-price" type="number" min="0" step="0.01" placeholder="Ex.: 150,00">
+<label for="discount-percent">Desconto (%)</label><input id="discount-percent" type="number" min="0" max="100" step="0.01" placeholder="Ex.: 20">
+<button type="button" data-calc="discount">Calcular desconto</button>
+<div class="result" id="discount-result" aria-live="polite">Informe o preço e o desconto.</div>
+</article>
+  </div>
+</div>
+</section>
+</main>
+
+<section class="affiliate-band" aria-label="Recomendações no Mercado Livre">
+  <div class="affiliate-emblem" aria-hidden="true">M</div>
+  <div class="affiliate-copy">
+    <span class="affiliate-kicker">RECOMENDAÇÕES JM LEITE</span>
+    <h2>Encontre produtos no Mercado Livre</h2>
+    <p>Veja os produtos que recomendo e confira as ofertas disponíveis na minha página.</p>
+  </div>
+  <a class="affiliate-cta" href="https://meli.la/1auLoBL" target="_blank" rel="noopener noreferrer">Ver recomendações <span aria-hidden="true">↗</span></a>
+  <small class="affiliate-disclosure">Este é um link de afiliado. Posso receber comissão por compras qualificadas, sem custo extra para você.</small>
+</section>
+
+<script>
+(function(){
+var cur="0",acc=null,op=null,fresh=true,err=false;
+var disp=document.getElementById("disp"),hist=document.getElementById("hist");
+var sym={"+":"+","-":"−","*":"×","/":"÷"};
+function fmt(s){
+  var neg=s.charAt(0)==="-";if(neg)s=s.slice(1);
+  var p=s.split("."),i=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,".");
+  return (neg?"-":"")+i+(p.length>1?","+p[1]:"");
+}
+function fit(){
+  var l=disp.textContent.length;
+  disp.style.fontSize=(l>12?28:l>10?34:l>8?42:56)+"px";
+}
+function show(){disp.textContent=err?"ERRO":fmt(cur);fit();}
+function num(v){
+  if(!isFinite(v)){err=true;return "0";}
+  var s=String(parseFloat(v.toPrecision(12)));
+  if(s.indexOf("e")>-1)s=v.toExponential(5);
+  return s;
+}
+function calc(a,b,o){
+  if(o==="+")return a+b;
+  if(o==="-")return a-b;
+  if(o==="*")return a*b;
+  if(o==="/")return b===0?Infinity:a/b;
+  return b;
+}
+function digit(d){
+  if(err)reset();
+  if(fresh){cur=d==="."?"0.":d;fresh=false;}
+  else{
+    if(d==="."&&cur.indexOf(".")>-1)return;
+    if(cur.replace(/[-.]/g,"").length>=12)return;
+    cur=(cur==="0"&&d!==".")?d:cur+d;
+  }
+  show();
+}
+function reset(){cur="0";acc=null;op=null;fresh=true;err=false;hist.textContent="";}
+function operator(o){
+  if(err)return;
+  if(op&&!fresh){acc=parseFloat(num(calc(acc,parseFloat(cur),op)));if(err){show();return;}cur=num(acc);}
+  else acc=parseFloat(cur);
+  op=o;fresh=true;
+  hist.textContent=fmt(num(acc))+" "+sym[o];
+  show();
+}
+function equals(){
+  if(err||op===null)return;
+  var b=parseFloat(cur),a=acc,o=op,r=calc(a,b,o);
+  var expression=fmt(num(a))+" "+sym[o]+" "+fmt(num(b));
+  hist.textContent=expression+" =";
+  cur=num(r);acc=null;op=null;fresh=true;show();
+}
+function percent(){
+  if(err)return;
+  var v=parseFloat(cur);
+  if(op!==null&&acc!==null){
+    // 200 + 10 % => 10% de 200
+    if(op==="+"||op==="-")v=acc*v/100;else v=v/100;
+  }else v=v/100;
+  cur=num(v);fresh=false;show();
+}
+function press(k){
+  if(k>="0"&&k<="9"||k===".")digit(k);
+  else if(k==="C")reset(),show();
+  else if(k==="B"){if(err||fresh)return;cur=cur.length>1&&!(cur.length===2&&cur[0]==="-")?cur.slice(0,-1):"0";show();}
+  else if(k==="±"){if(err)return;if(cur!=="0")cur=cur.charAt(0)==="-"?cur.slice(1):"-"+cur;show();}
+  else if(k==="%")percent();
+  else if(k==="=")equals();
+  else operator(k);
+}
+document.querySelector(".keys").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(b)press(b.getAttribute("data-k"));
+});
+document.addEventListener("keydown",function(e){
+  if(!document.getElementById("tool-modal").hidden || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+  var k=e.key;
+  if(k===","){k=".";}
+  if(k==="Enter"){k="=";e.preventDefault();}
+  if(k==="Backspace")k="B";
+  if(k==="Escape"||k==="Delete")k="C";
+  if("0123456789.+-*/%=CB".indexOf(k)>-1&&k.length===1)press(k);
+});
+show();
+})();
+</script>
+
+<script>
+(function(){
+const money = value => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(value);
+const val = id => {const raw=document.getElementById(id).value.trim();return raw===''?NaN:Number(raw);};
+function error(id, text){document.getElementById(id).textContent=text;}
+const modal=document.getElementById('tool-modal');
+const modalTitle=document.getElementById('modal-title');
+let lastTrigger=null;
+function closeModal(){modal.hidden=true;document.body.classList.remove('modal-open');document.querySelectorAll('.tool-card').forEach(card=>card.classList.remove('active'));if(lastTrigger)lastTrigger.focus({preventScroll:true});}
+document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>{
+  const card=document.getElementById(button.getAttribute('data-go'));
+  if(!card)return;
+  lastTrigger=button;document.querySelectorAll('.tool-card').forEach(item=>item.classList.remove('active'));
+  card.classList.add('active');modalTitle.textContent=card.querySelector('h2').textContent;
+  modal.hidden=false;document.body.classList.add('modal-open');
+  const first=card.querySelector('input');if(first)first.focus({preventScroll:true});
+}));
+document.querySelectorAll('[data-close-modal]').forEach(button=>button.addEventListener('click',closeModal));
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!modal.hidden)closeModal();});
+document.querySelectorAll('[data-calc]').forEach(button=>button.addEventListener('click',()=>{
+  const type=button.getAttribute('data-calc');
+  if(type==='profit'){
+    const cost=val('profit-cost'),sale=val('profit-sale');
+    if(!Number.isFinite(cost)||!Number.isFinite(sale)||cost<0||sale<=0){error('profit-result','Digite um custo válido e um preço de venda maior que zero.');return;}
+    const profit=sale-cost,margin=profit/sale*100;
+    error('profit-result',`Lucro: ${money(profit)} · Margem: ${margin.toLocaleString('pt-BR',{maximumFractionDigits:2})}%`);
+  } else if(type==='price'){
+    const cost=val('price-cost'),margin=val('price-margin');
+    if(!Number.isFinite(cost)||!Number.isFinite(margin)||cost<0||margin<0||margin>=100){error('price-result','Informe um custo válido e uma margem entre 0% e menos de 100%.');return;}
+    const sale=cost/(1-margin/100);
+    error('price-result',`Preço de venda sugerido: ${money(sale)}`);
+  } else {
+    const price=val('discount-price'),percent=val('discount-percent');
+    if(!Number.isFinite(price)||!Number.isFinite(percent)||price<0||percent<0||percent>100){error('discount-result','Informe preço válido e desconto entre 0% e 100%.');return;}
+    const reduction=price*percent/100;
+    error('discount-result',`Desconto: ${money(reduction)} · Preço final: ${money(price-reduction)}`);
+  }
+}));
+})();
+</script>
+</body>
+</html>
